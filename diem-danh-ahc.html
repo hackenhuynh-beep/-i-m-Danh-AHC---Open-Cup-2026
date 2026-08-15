@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Điểm Danh Sinh Viên — AHC OPEN CUP 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Be+Vietnam+Pro:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --maroon-deep:#3a0f16; --maroon:#5c1a1a; --gold:#d4a94a; --gold-bright:#f0cc72;
+    --cream:#f4ead9; --ink:#180a0a;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{
+    min-height:100svh; background:var(--ink); color:var(--cream); font-family:'Be Vietnam Pro',sans-serif;
+    display:flex; align-items:center; justify-content:center; padding:32px 5vw;
+    background:
+      radial-gradient(ellipse 60% 50% at 50% 0%, rgba(212,169,74,0.16), transparent 60%),
+      radial-gradient(ellipse 80% 60% at 50% 100%, rgba(92,26,26,0.45), transparent 70%),
+      var(--ink);
+  }
+  h1,h2,.display{ font-family:'Oswald',sans-serif; text-transform:uppercase; letter-spacing:0.02em; }
+
+  .card{
+    width:100%; max-width:440px; border-radius:22px; padding:2px;
+    background:linear-gradient(160deg, rgba(212,169,74,0.5), rgba(212,169,74,0.05) 45%, transparent 75%);
+  }
+  .card-inner{
+    background:linear-gradient(165deg, rgba(58,15,22,0.85), rgba(24,10,10,0.97));
+    border-radius:20px; padding:40px 32px;
+  }
+
+  .eyebrow{
+    display:inline-block; font-size:11.5px; letter-spacing:0.2em; text-transform:uppercase;
+    color:var(--gold-bright); border:1px solid rgba(212,169,74,0.35); padding:6px 16px;
+    border-radius:999px; margin-bottom:18px; background:rgba(212,169,74,0.06);
+  }
+  h1{
+    font-size:1.7rem; font-weight:700; line-height:1.15; margin-bottom:6px;
+    background:linear-gradient(180deg,#fff6e0 0%,var(--gold-bright) 55%,var(--gold) 100%);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .event-name{ font-size:13px; color:rgba(244,234,217,0.6); margin-bottom:28px; }
+
+  .field-group{ margin-bottom:18px; }
+  .field-group label{ display:block; font-size:12px; letter-spacing:0.06em; text-transform:uppercase; color:var(--gold-bright); margin-bottom:8px; }
+  .field-group input{
+    width:100%; padding:14px 16px; border-radius:10px; border:1px solid rgba(212,169,74,0.25);
+    background:rgba(255,255,255,0.03); color:var(--cream); font-family:inherit; font-size:15px;
+  }
+  .field-group input:focus{ outline:none; border-color:var(--gold-bright); }
+  .field-group input::placeholder{ color:rgba(244,234,217,0.3); }
+  .error-msg{ color:#ef9999; font-size:12.5px; margin-top:6px; display:none; }
+  .error-msg.show{ display:block; }
+
+  .btn{
+    width:100%; padding:16px; font-family:'Oswald'; font-weight:600; font-size:14.5px;
+    letter-spacing:0.08em; text-transform:uppercase; border-radius:10px; cursor:pointer;
+    border:none; background:linear-gradient(135deg,var(--gold-bright),var(--gold)); color:var(--ink);
+    box-shadow:0 8px 26px rgba(212,169,74,0.3); transition:transform 0.2s; margin-top:6px;
+  }
+  .btn:hover{ transform:translateY(-2px); }
+  .btn:disabled{ opacity:0.5; cursor:not-allowed; transform:none; }
+
+  .hint{ font-size:12px; color:rgba(244,234,217,0.4); text-align:center; margin-top:16px; line-height:1.6; }
+
+  /* success state */
+  .success-box{ display:none; text-align:center; }
+  .success-box.show{ display:block; }
+  .success-box .check{
+    width:60px; height:60px; border-radius:50%; background:rgba(212,169,74,0.15);
+    border:1px solid var(--gold-bright); display:flex; align-items:center; justify-content:center;
+    margin:0 auto 18px; font-size:26px; color:var(--gold-bright);
+  }
+  .success-box h2{ font-size:1.3rem; margin-bottom:10px; }
+  .success-box p{ color:rgba(244,234,217,0.7); font-size:14px; line-height:1.6; margin-bottom:6px; }
+  .success-box .detail{
+    margin-top:18px; padding:16px; border-radius:12px; background:rgba(212,169,74,0.08);
+    border:1px solid rgba(212,169,74,0.2); text-align:left; font-size:13.5px; line-height:1.9;
+  }
+  .success-box .detail b{ color:var(--gold-bright); }
+
+  .counter{
+    margin-top:26px; padding-top:20px; border-top:1px solid rgba(212,169,74,0.15);
+    text-align:center;
+  }
+  .counter .num{ font-family:'Oswald'; font-size:2rem; font-weight:700; color:var(--gold-bright); }
+  .counter .lbl{ font-size:11.5px; letter-spacing:0.08em; text-transform:uppercase; color:rgba(244,234,217,0.5); margin-top:2px; }
+</style>
+</head>
+<body>
+
+<div class="card">
+  <div class="card-inner">
+
+    <span class="eyebrow">Điểm danh sự kiện</span>
+    <h1>Điểm Danh Sinh Viên</h1>
+    <div class="event-name">AHC Open Cup 2026 · 16/08/2026 · Nhà Thi Đấu Đa Năng TP. Long Xuyên</div>
+
+    <form id="checkinForm">
+      <div class="field-group">
+        <label>Họ và Tên</label>
+        <input type="text" id="fullName" placeholder="Nguyễn Văn A" autocomplete="name">
+        <div class="error-msg" id="nameError">Vui lòng nhập họ và tên.</div>
+      </div>
+      <div class="field-group">
+        <label>Lớp</label>
+        <input type="text" id="className" placeholder="Ví dụ: ysdk25.04A" autocomplete="off">
+        <div class="error-msg" id="classError">Vui lòng nhập lớp.</div>
+      </div>
+      <div class="field-group">
+        <label>MSSV</label>
+        <input type="text" id="mssv" placeholder="Ví dụ: 251104103" inputmode="numeric" autocomplete="off">
+        <div class="error-msg" id="mssvError">Vui lòng nhập đúng MSSV.</div>
+      </div>
+
+      <button type="submit" class="btn" id="submitBtn">Xác nhận điểm danh</button>
+      <div class="hint">Mỗi thiết bị chỉ được điểm danh thành công 1 lần.</div>
+    </form>
+
+    <div class="success-box" id="successBox">
+      <div class="check">✓</div>
+      <h2>Điểm danh thành công!</h2>
+      <p>Bạn đã được ghi nhận có mặt tại AHC Open Cup 2026.</p>
+      <div class="detail" id="detailBox"></div>
+    </div>
+
+    <div class="counter" id="counterBox" style="display:none;">
+      <div class="num" id="totalCount">—</div>
+      <div class="lbl">Sinh viên đã điểm danh</div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+/* =========================================================================
+   ⚙️  CONFIG
+   ========================================================================= */
+const CONFIG = {
+  FORM_ACTION_URL: "https://docs.google.com/forms/d/e/1FAIpQLSdQDVF-s5kpt65LZKI8L8iMw2uthX3TjRN75rfku6OuW29pog/formResponse",
+  ENTRY_NAME:  "entry.299237147",   // Họ và Tên
+  ENTRY_CLASS: "entry.57838423",    // Lớp
+  ENTRY_MSSV:  "entry.2059030313",  // MSSV
+
+  // (Tùy chọn) để hiện bộ đếm tổng số đã điểm danh — điền SHEET_ID sau khi có Google Sheet phản hồi
+  // và bật chia sẻ "Anyone with the link – Viewer"
+  SHEET_ID: "YOUR_SHEET_ID",
+  SHEET_NAME: "Form Responses 1",
+  REFRESH_MS: 15000,
+
+  // Khóa localStorage riêng cho web điểm danh (khác với web bình chọn)
+  STORAGE_KEY: "ahc2026_checkedin"
+};
+/* ========================================================================= */
+
+const form = document.getElementById('checkinForm');
+const successBox = document.getElementById('successBox');
+const detailBox = document.getElementById('detailBox');
+const counterBox = document.getElementById('counterBox');
+
+function isValidMSSV(v){
+  return /^[0-9A-Za-z]{5,15}$/.test(v.trim());
+}
+
+function showSuccess(name, cls, mssv){
+  form.style.display = 'none';
+  successBox.classList.add('show');
+  detailBox.innerHTML =
+    'Họ và Tên: <b>'+name+'</b><br>Lớp: <b>'+cls+'</b><br>MSSV: <b>'+mssv+'</b>';
+}
+
+// Nếu thiết bị đã điểm danh trước đó
+const saved = localStorage.getItem(CONFIG.STORAGE_KEY);
+if(saved){
+  try{
+    const data = JSON.parse(saved);
+    showSuccess(data.name, data.cls, data.mssv);
+  }catch(e){
+    successBox.classList.add('show');
+    form.style.display = 'none';
+  }
+}
+
+form.addEventListener('submit', function(e){
+  e.preventDefault();
+  document.querySelectorAll('.error-msg').forEach(el=>el.classList.remove('show'));
+  let valid = true;
+
+  const nameVal = document.getElementById('fullName').value.trim();
+  const classVal = document.getElementById('className').value.trim();
+  const mssvVal = document.getElementById('mssv').value.trim();
+
+  if(!nameVal){ document.getElementById('nameError').classList.add('show'); valid = false; }
+  if(!classVal){ document.getElementById('classError').classList.add('show'); valid = false; }
+  if(!isValidMSSV(mssvVal)){ document.getElementById('mssvError').classList.add('show'); valid = false; }
+
+  if(!valid) return;
+
+  if(localStorage.getItem(CONFIG.STORAGE_KEY)){
+    alert('Thiết bị này đã điểm danh thành công trước đó.');
+    return;
+  }
+
+  const btn = document.getElementById('submitBtn');
+  btn.disabled = true;
+  btn.textContent = 'Đang gửi...';
+
+  const formData = new FormData();
+  formData.append(CONFIG.ENTRY_NAME, nameVal);
+  formData.append(CONFIG.ENTRY_CLASS, classVal);
+  formData.append(CONFIG.ENTRY_MSSV, mssvVal);
+
+  fetch(CONFIG.FORM_ACTION_URL, {
+    method: 'POST',
+    mode: 'no-cors',
+    body: formData
+  }).finally(()=>{
+    localStorage.setItem(CONFIG.STORAGE_KEY, JSON.stringify({name:nameVal, cls:classVal, mssv:mssvVal}));
+    showSuccess(nameVal, classVal, mssvVal);
+    fetchCount();
+  });
+});
+
+/* ===================== BỘ ĐẾM TỔNG SỐ ĐÃ ĐIỂM DANH (tùy chọn) ===================== */
+function parseGviz(text){
+  const json = JSON.parse(text.substring(47, text.length - 2));
+  return json.table;
+}
+function fetchCount(){
+  if(CONFIG.SHEET_ID === "YOUR_SHEET_ID") return;
+  counterBox.style.display = 'block';
+  const url = 'https://docs.google.com/spreadsheets/d/'+CONFIG.SHEET_ID+'/gviz/tq?tqx=out:json&sheet='+encodeURIComponent(CONFIG.SHEET_NAME);
+  fetch(url).then(r=>r.text()).then(text=>{
+    const table = parseGviz(text);
+    document.getElementById('totalCount').textContent = table.rows.length;
+  }).catch(()=>{});
+}
+fetchCount();
+setInterval(fetchCount, CONFIG.REFRESH_MS);
+</script>
+</body>
+</html>
