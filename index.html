@@ -44,6 +44,15 @@
   }
   .event-name{ font-size:13px; color:rgba(244,234,217,0.6); margin-bottom:28px; }
 
+  .location-status{
+    display:flex; align-items:center; gap:10px; padding:13px 16px; border-radius:10px;
+    margin-bottom:20px; font-size:13.5px; line-height:1.5;
+    background:rgba(212,169,74,0.08); border:1px solid rgba(212,169,74,0.25); color:rgba(244,234,217,0.85);
+  }
+  .location-status.ok{ background:rgba(88,167,105,0.1); border-color:rgba(88,167,105,0.4); color:#a8e0b3; }
+  .location-status.fail{ background:rgba(200,70,70,0.1); border-color:rgba(200,70,70,0.4); color:#ef9999; }
+  .location-status .loc-icon{ flex-shrink:0; font-size:16px; }
+
   .field-group{ margin-bottom:18px; }
   .field-group label{ display:block; font-size:12px; letter-spacing:0.06em; text-transform:uppercase; color:var(--gold-bright); margin-bottom:8px; }
   .field-group input{
@@ -100,6 +109,11 @@
     <div class="event-name">AHC Open Cup 2026 · 16/08/2026 · Nhà Thi Đấu Đa Năng TP. Long Xuyên</div>
 
     <form id="checkinForm">
+      <div class="location-status" id="locationStatus">
+        <span class="loc-icon" id="locIcon">📍</span>
+        <span id="locText">Đang kiểm tra vị trí của bạn...</span>
+      </div>
+
       <div class="field-group">
         <label>Họ và Tên</label>
         <input type="text" id="fullName" placeholder="Nguyễn Văn A" autocomplete="name">
@@ -116,8 +130,8 @@
         <div class="error-msg" id="mssvError">Vui lòng nhập đúng MSSV.</div>
       </div>
 
-      <button type="submit" class="btn" id="submitBtn">Xác nhận điểm danh</button>
-      <div class="hint">Mỗi thiết bị chỉ được điểm danh thành công 1 lần.</div>
+      <button type="submit" class="btn" id="submitBtn" disabled>Đang kiểm tra vị trí...</button>
+      <div class="hint">Mỗi thiết bị chỉ được điểm danh thành công 1 lần. Cần bật định vị (GPS) và có mặt tại sự kiện để điểm danh.</div>
     </form>
 
     <div class="success-box" id="successBox">
@@ -152,7 +166,12 @@ const CONFIG = {
   REFRESH_MS: 15000,
 
   // Khóa localStorage riêng cho web điểm danh (khác với web bình chọn)
-  STORAGE_KEY: "ahc2026_checkedin"
+  STORAGE_KEY: "ahc2026_checkedin",
+
+  // Khoá vị trí GPS: chỉ cho điểm danh trong bán kính này quanh sự kiện
+  EVENT_LAT: 10.3936627,
+  EVENT_LNG: 105.418624,
+  MAX_DISTANCE_METERS: 100
 };
 /* ========================================================================= */
 
@@ -160,6 +179,69 @@ const form = document.getElementById('checkinForm');
 const successBox = document.getElementById('successBox');
 const detailBox = document.getElementById('detailBox');
 const counterBox = document.getElementById('counterBox');
+const submitBtn = document.getElementById('submitBtn');
+const locationStatus = document.getElementById('locationStatus');
+const locIcon = document.getElementById('locIcon');
+const locText = document.getElementById('locText');
+
+let locationVerified = false;
+
+function haversineMeters(lat1, lng1, lat2, lng2){
+  const R = 6371000;
+  const toRad = deg => deg * Math.PI / 180;
+  const dLat = toRad(lat2 - lat1);
+  const dLng = toRad(lng2 - lng1);
+  const a = Math.sin(dLat/2)**2 +
+            Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng/2)**2;
+  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+  return R * c;
+}
+
+function checkLocation(){
+  if(!navigator.geolocation){
+    locationStatus.className = 'location-status fail';
+    locIcon.textContent = '⚠️';
+    locText.textContent = 'Trình duyệt không hỗ trợ định vị. Không thể điểm danh trên thiết bị này.';
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Không thể xác định vị trí';
+    return;
+  }
+
+  navigator.geolocation.getCurrentPosition(
+    (pos)=>{
+      const dist = haversineMeters(
+        pos.coords.latitude, pos.coords.longitude,
+        CONFIG.EVENT_LAT, CONFIG.EVENT_LNG
+      );
+      if(dist <= CONFIG.MAX_DISTANCE_METERS){
+        locationVerified = true;
+        locationStatus.className = 'location-status ok';
+        locIcon.textContent = '✅';
+        locText.textContent = 'Đã xác nhận bạn đang có mặt tại khu vực sự kiện (cách ~' + Math.round(dist) + 'm).';
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Xác nhận điểm danh';
+      } else {
+        locationVerified = false;
+        locationStatus.className = 'location-status fail';
+        locIcon.textContent = '⚠️';
+        locText.textContent = 'Bạn đang cách khu vực sự kiện khoảng ' + Math.round(dist) + 'm. Vui lòng đến gần Nhà Thi Đấu Đa Năng TP. Long Xuyên (trong bán kính 100m) để điểm danh.';
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Ngoài khu vực sự kiện';
+      }
+    },
+    (err)=>{
+      locationVerified = false;
+      locationStatus.className = 'location-status fail';
+      locIcon.textContent = '⚠️';
+      locText.textContent = 'Không thể lấy vị trí của bạn. Vui lòng bật định vị (GPS) và cho phép trình duyệt truy cập vị trí, sau đó tải lại trang.';
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Cần bật định vị';
+    },
+    { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 }
+  );
+}
+
+checkLocation();
 
 function isValidMSSV(v){
   return /^[0-9A-Za-z]{5,15}$/.test(v.trim());
@@ -186,6 +268,13 @@ if(saved){
 
 form.addEventListener('submit', function(e){
   e.preventDefault();
+
+  if(!locationVerified){
+    alert('Bạn cần đang có mặt trong khu vực sự kiện (bán kính 100m) để điểm danh.');
+    checkLocation();
+    return;
+  }
+
   document.querySelectorAll('.error-msg').forEach(el=>el.classList.remove('show'));
   let valid = true;
 
